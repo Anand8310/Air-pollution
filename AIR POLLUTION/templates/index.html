@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block title %}Air Quality Predictor - Home{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 text-center mb-5">
+        <h1 class="display-4 fw-bold text-primary">
+            <i class="fas fa-cloud-sun weather-icon"></i>
+            Air Quality Prediction System
+        </h1>
+        <p class="lead">Predict air quality conditions for the next 24 hours using advanced machine learning</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="prediction-card">
+            <h3 class="text-center mb-4">
+                <i class="fas fa-sliders-h"></i> Current Air Quality Parameters
+            </h3>
+            
+            <form id="predictionForm">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="pm25" class="form-label">
+                            <i class="fas fa-smog text-danger"></i> PM2.5 (µg/m³)
+                        </label>
+                        <input type="number" class="form-control" id="pm25" name="pm25" 
+                               value="85" min="0" max="500" step="0.1" required>
+                        <div class="form-text">Fine particulate matter</div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="pm10" class="form-label">
+                            <i class="fas fa-smog text-warning"></i> PM10 (µg/m³)
+                        </label>
+                        <input type="number" class="form-control" id="pm10" name="pm10" 
+                               value="120" min="0" max="1000" step="0.1" required>
+                        <div class="form-text">Coarse particulate matter</div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="ozone" class="form-label">
+                            <i class="fas fa-sun text-primary"></i> Ozone (µg/m³)
+                        </label>
+                        <input type="number" class="form-control" id="ozone" name="ozone" 
+                               value="45" min="0" max="300" step="0.1" required>
+                        <div class="form-text">Ground-level ozone</div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="no2" class="form-label">
+                            <i class="fas fa-car text-info"></i> NO₂ (µg/m³)
+                        </label>
+                        <input type="number" class="form-control" id="no2" name="no2" 
+                               value="75" min="0" max="400" step="0.1" required>
+                        <div class="form-text">Nitrogen dioxide</div>
+                    </div>
+                    
+                    <div class="col-md-12 mb-3">
+                        <label for="so2" class="form-label">
+                            <i class="fas fa-industry text-secondary"></i> SO₂ (µg/m³)
+                        </label>
+                        <input type="number" class="form-control" id="so2" name="so2" 
+                               value="15" min="0" max="200" step="0.1" required>
+                        <div class="form-text">Sulfur dioxide</div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-crystal-ball"></i> Predict Air Quality
+                    </button>
+                    
+                    <div class="loading-spinner mt-3">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p>Analyzing air quality patterns...</p>
+                    </div>
+                </div>
+            </form>
+            
+            <div class="mt-4">
+                <h5><i class="fas fa-lightbulb text-warning"></i> Quick Presets:</h5>
+                <div class="btn-group-vertical w-100" role="group">
+                    <button type="button" class="btn btn-outline-success btn-sm" onclick="loadPreset('good')">
+                        <i class="fas fa-leaf"></i> Good Air Quality
+                    </button>
+                    <button type="button" class="btn btn-outline-warning btn-sm" onclick="loadPreset('moderate')">
+                        <i class="fas fa-cloud"></i> Moderate Conditions
+                    </button>
+                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="loadPreset('poor')">
+                        <i class="fas fa-exclamation-triangle"></i> Poor Air Quality
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mt-4 text-center">
+                <a href="/upload" class="btn btn-info btn-sm">
+                    <i class="fas fa-upload"></i> Upload Your Own Dataset
+                </a>
+                <div class="small text-muted mt-2">
+                    Train a custom model with your data for better accuracy!
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div id="results" style="display: none;">
+            <div class="prediction-card">
+                <h3 class="text-center mb-4">
+                    <i class="fas fa-chart-line"></i> 24-Hour Forecast
+                </h3>
+                
+                <div class="text-center mb-3">
+                    <h5 class="text-muted" id="forecastDate"></h5>
+                </div>
+                
+                <div id="parametersResults"></div>
+                
+                <div class="mt-4">
+                    <h5><i class="fas fa-info-circle text-info"></i> Conditions Summary</h5>
+                    <div id="conditionsResults"></div>
+                </div>
+                
+                <div class="mt-4">
+                    <h5><i class="fas fa-heart text-danger"></i> Health Recommendations</h5>
+                    <div id="recommendationsResults"></div>
+                </div>
+                
+                <div class="mt-4">
+                    <h5><i class="fas fa-clock text-success"></i> Best Times for Outdoor Activities</h5>
+                    <div id="bestTimesResults"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="placeholder" class="prediction-card text-center">
+            <i class="fas fa-chart-area text-muted" style="font-size: 4rem;"></i>
+            <h4 class="text-muted mt-3">Prediction Results</h4>
+            <p class="text-muted">Enter current air quality parameters and click "Predict Air Quality" to see the 24-hour forecast</p>
+            
+            <div class="mt-4">
+                <h5 class="text-muted">How it works:</h5>
+                <div class="text-start">
+                    <p><i class="fas fa-check text-success"></i> AI analyzes current pollution levels</p>
+                    <p><i class="fas fa-check text-success"></i> Predicts changes over 24 hours</p>
+                    <p><i class="fas fa-check text-success"></i> Provides health recommendations</p>
+                    <p><i class="fas fa-check text-success"></i> Suggests optimal outdoor activity times</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert for errors -->
+<div class="row">
+    <div class="col-12">
+        <div id="errorAlert" class="alert alert-danger alert-custom" style="display: none;">
+            <h5><i class="fas fa-exclamation-triangle"></i> Error</h5>
+            <p id="errorMessage"></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Air quality presets
+    const presets = {
+        good: { pm25: 25, pm10: 40, ozone: 50, no2: 40, so2: 10 },
+        moderate: { pm25: 55, pm10: 90, ozone: 70, no2: 80, so2: 25 },
+        poor: { pm25: 120, pm10: 180, ozone: 90, no2: 150, so2: 50 }
+    };
+
+    function loadPreset(type) {
+        const preset = presets[type];
+        document.getElementById('pm25').value = preset.pm25;
+        document.getElementById('pm10').value = preset.pm10;
+        document.getElementById('ozone').value = preset.ozone;
+        document.getElementById('no2').value = preset.no2;
+        document.getElementById('so2').value = preset.so2;
+    }
+
+    document.getElementById('predictionForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Show loading spinner
+        document.querySelector('.loading-spinner').style.display = 'block';
+        document.getElementById('errorAlert').style.display = 'none';
+        
+        // Get form data
+        const formData = new FormData(this);
+        
+        // Make prediction request
+        fetch('/predict', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.querySelector('.loading-spinner').style.display = 'none';
+            
+            if (data.success) {
+                showResults(data);
+            } else {
+                showError(data.error);
+            }
+        })
+        .catch(error => {
+            document.querySelector('.loading-spinner').style.display = 'none';
+            showError('Network error: ' + error.message);
+        });
+    });
+
+    function showResults(data) {
+        // Hide placeholder and show results
+        document.getElementById('placeholder').style.display = 'none';
+        document.getElementById('results').style.display = 'block';
+        
+        // Set forecast date
+        document.getElementById('forecastDate').textContent = 'Forecast for ' + data.timestamp;
+        
+        // Show parameters
+        let parametersHTML = '';
+        data.forecast_data.forEach(param => {
+            const trendClass = 'trend-' + param.trend;
+            parametersHTML += `
+                <div class="parameter-box">
+                    <div class="row align-items-center">
+                        <div class="col-4">
+                            <strong>${param.name}</strong>
+                        </div>
+                        <div class="col-4 text-center">
+                            <span class="badge bg-secondary">${param.current.toFixed(1)}</span>
+                            →
+                            <span class="badge bg-primary">${param.predicted.toFixed(1)}</span>
+                        </div>
+                        <div class="col-4 text-end">
+                            <span class="${trendClass}">
+                                ${param.trend_icon} ${Math.abs(param.change).toFixed(1)}%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        document.getElementById('parametersResults').innerHTML = parametersHTML;
+        
+        // Show conditions
+        let conditionsHTML = '';
+        data.conditions.forEach(condition => {
+            conditionsHTML += `
+                <span class="badge bg-${condition.color} me-2 mb-2">
+                    ${condition.type}: ${condition.value}
+                </span>
+            `;
+        });
+        document.getElementById('conditionsResults').innerHTML = conditionsHTML;
+        
+        // Show recommendations
+        let recommendationsHTML = '';
+        data.recommendations.forEach(rec => {
+            recommendationsHTML += `<p><i class="fas fa-check-circle text-success"></i> ${rec}</p>`;
+        });
+        document.getElementById('recommendationsResults').innerHTML = recommendationsHTML;
+        
+        // Show best times
+        let bestTimesHTML = '';
+        data.best_times.forEach(time => {
+            bestTimesHTML += `<p><i class="fas fa-clock text-info"></i> ${time}</p>`;
+        });
+        document.getElementById('bestTimesResults').innerHTML = bestTimesHTML;
+    }
+
+    function showError(message) {
+        document.getElementById('errorMessage').textContent = message;
+        document.getElementById('errorAlert').style.display = 'block';
+    }
+
+    // Auto-predict on page load with default values
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            document.getElementById('predictionForm').dispatchEvent(new Event('submit'));
+        }, 1000);
+    });
+</script>
+{% endblock %}

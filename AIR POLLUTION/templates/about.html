@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}About - Air Quality Predictor{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 text-center mb-5">
+        <h1 class="display-4 fw-bold text-primary">
+            <i class="fas fa-info-circle weather-icon"></i>
+            About the System
+        </h1>
+        <p class="lead">Learn how our AI-powered air quality prediction system works</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="prediction-card">
+            <h3><i class="fas fa-cogs text-primary"></i> How It Works</h3>
+            <p>Our air quality prediction system uses advanced machine learning algorithms trained on historical pollution data to forecast air quality conditions for the next 24 hours.</p>
+            
+            <h5 class="mt-4"><i class="fas fa-brain text-info"></i> Machine Learning Models</h5>
+            <ul>
+                <li><strong>Random Forest Regressor:</strong> Predicts multiple pollutant levels simultaneously</li>
+                <li><strong>Feature Engineering:</strong> Uses lag features, rolling statistics, and temporal patterns</li>
+                <li><strong>Multi-output Prediction:</strong> Forecasts 5 key air quality parameters at once</li>
+            </ul>
+            
+            <h5 class="mt-4"><i class="fas fa-chart-line text-success"></i> Prediction Accuracy</h5>
+            <p>The model achieves high accuracy by analyzing:</p>
+            <ul>
+                <li>Historical pollution trends</li>
+                <li>Seasonal patterns</li>
+                <li>Weather correlations</li>
+                <li>Urban activity indicators</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="prediction-card">
+            <h3><i class="fas fa-atom text-warning"></i> Air Quality Parameters</h3>
+            
+            <div class="parameter-box mb-3">
+                <h6><i class="fas fa-smog text-danger"></i> PM2.5 & PM10</h6>
+                <p><strong>Particulate Matter:</strong> Tiny particles that affect visibility and health. Higher levels indicate hazier conditions and reduced air quality.</p>
+            </div>
+            
+            <div class="parameter-box mb-3">
+                <h6><i class="fas fa-sun text-primary"></i> Ozone (O₃)</h6>
+                <p><strong>Ground-level Ozone:</strong> Forms in sunlight and heat. Higher levels often indicate sunny, warm conditions but can be harmful to breathe.</p>
+            </div>
+            
+            <div class="parameter-box mb-3">
+                <h6><i class="fas fa-car text-info"></i> Nitrogen Dioxide (NO₂)</h6>
+                <p><strong>Traffic Indicator:</strong> Primarily from vehicle emissions. Levels correlate with traffic density and urban activity.</p>
+            </div>
+            
+            <div class="parameter-box mb-3">
+                <h6><i class="fas fa-industry text-secondary"></i> Sulfur Dioxide (SO₂)</h6>
+                <p><strong>Industrial Emissions:</strong> From industrial processes and power plants. Can indicate industrial activity levels.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-lg-4">
+        <div class="prediction-card text-center">
+            <i class="fas fa-shield-alt text-success" style="font-size: 3rem;"></i>
+            <h4 class="mt-3">Health-Focused</h4>
+            <p>Provides health recommendations based on predicted air quality levels to help you make informed decisions about outdoor activities.</p>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="prediction-card text-center">
+            <i class="fas fa-clock text-info" style="font-size: 3rem;"></i>
+            <h4 class="mt-3">24-Hour Forecast</h4>
+            <p>Predicts air quality conditions up to 24 hours in advance, giving you time to plan your day accordingly.</p>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="prediction-card text-center">
+            <i class="fas fa-mobile-alt text-warning" style="font-size: 3rem;"></i>
+            <h4 class="mt-3">Easy to Use</h4>
+            <p>Simple, intuitive interface that works on all devices. Just enter current air quality values and get instant predictions.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="prediction-card">
+            <h3><i class="fas fa-graduation-cap text-primary"></i> Technical Details</h3>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-database text-info"></i> Data Sources</h5>
+                    <ul>
+                        <li>Central Pollution Control Board (CPCB) data</li>
+                        <li>Multiple monitoring stations across India</li>
+                        <li>Hourly measurements of 5 key pollutants</li>
+                        <li>Temporal and seasonal pattern analysis</li>
+                    </ul>
+                    
+                    <h5 class="mt-4"><i class="fas fa-code text-warning"></i> Technology Stack</h5>
+                    <ul>
+                        <li><strong>Backend:</strong> Python, Flask, scikit-learn</li>
+                        <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript, Bootstrap</li>
+                        <li><strong>ML Libraries:</strong> pandas, numpy, joblib</li>
+                        <li><strong>Visualization:</strong> matplotlib, seaborn</li>
+                    </ul>
+                </div>
+                
+                <div class="col-md-6">
+                    <h5><i class="fas fa-chart-bar text-success"></i> Model Performance</h5>
+                    <p>Our models have been trained and validated on extensive historical data, achieving:</p>
+                    <ul>
+                        <li>High R² scores across all pollutants</li>
+                        <li>Low RMSE values for accurate predictions</li>
+                        <li>Robust performance across different seasons</li>
+                        <li>Reliable 24-hour ahead forecasting</li>
+                    </ul>
+                    
+                    <h5 class="mt-4"><i class="fas fa-sync-alt text-danger"></i> Continuous Improvement</h5>
+                    <p>The system is designed to improve over time through:</p>
+                    <ul>
+                        <li>Regular model retraining</li>
+                        <li>Feature engineering enhancements</li>
+                        <li>User feedback integration</li>
+                        <li>Data quality improvements</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-info alert-custom">
+            <h5><i class="fas fa-lightbulb"></i> Important Note</h5>
+            <p class="mb-0">
+                This system is designed for educational and research purposes. While our predictions are based on scientific models and historical data, 
+                they should not be used as the sole basis for critical health or safety decisions. Always refer to official air quality monitoring 
+                services and health authorities for authoritative information.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <a href="/" class="btn btn-primary btn-lg">
+        <i class="fas fa-arrow-left"></i> Back to Predictions
+    </a>
+</div>
+{% endblock %}

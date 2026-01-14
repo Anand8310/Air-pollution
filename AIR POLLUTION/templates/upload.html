@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Dataset - Air Quality Predictor{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 text-center mb-5">
+        <h1 class="display-4 fw-bold text-primary">
+            <i class="fas fa-upload weather-icon"></i>
+            Upload Your Dataset
+        </h1>
+        <p class="lead">Upload your air quality dataset to train a personalized prediction model</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Upload Section -->
+    <div class="col-lg-6">
+        <div class="prediction-card">
+            <h3 class="text-center mb-4">
+                <i class="fas fa-file-csv"></i> Dataset Upload
+            </h3>
+            
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="datasetFile" class="form-label">
+                        <i class="fas fa-file text-primary"></i> Select CSV File
+                    </label>
+                    <input type="file" class="form-control" id="datasetFile" name="file" 
+                           accept=".csv" required>
+                    <div class="form-text">
+                        Upload a CSV file with air quality data including columns like PM2.5, PM10, Ozone, NO2, SO2, and dates.
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <button type="submit" class="btn btn-primary btn-lg" id="uploadBtn">
+                        <i class="fas fa-upload"></i> Upload & Analyze
+                    </button>
+                    
+                    <div class="loading-spinner mt-3" style="display: none;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p>Analyzing dataset...</p>
+                    </div>
+                </div>
+            </form>
+            
+            <div class="mt-4">
+                <h5><i class="fas fa-info-circle text-info"></i> Dataset Requirements:</h5>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> CSV format with headers</li>
+                    <li><i class="fas fa-check text-success"></i> At least 2-3 pollutant columns (PM2.5, PM10, Ozone, NO2, SO2)</li>
+                    <li><i class="fas fa-check text-success"></i> Date/time column (optional but recommended)</li>
+                    <li><i class="fas fa-check text-success"></i> Minimum 100 rows of data</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Preview/Results Section -->
+    <div class="col-lg-6">
+        <div id="uploadResults" style="display: none;">
+            <div class="prediction-card">
+                <h3 class="text-center mb-4">
+                    <i class="fas fa-chart-bar"></i> Dataset Analysis
+                </h3>
+                
+                <div id="datasetInfo"></div>
+                
+                <div class="text-center mt-4">
+                    <button type="button" class="btn btn-success btn-lg" id="trainModelBtn" style="display: none;">
+                        <i class="fas fa-cogs"></i> Train Model
+                    </button>
+                    
+                    <div class="training-spinner mt-3" style="display: none;">
+                        <div class="spinner-border text-success" role="status">
+                            <span class="visually-hidden">Training...</span>
+                        </div>
+                        <p>Training model on your data...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="trainingResults" style="display: none;">
+            <div class="prediction-card">
+                <h3 class="text-center mb-4">
+                    <i class="fas fa-trophy"></i> Training Results
+                </h3>
+                
+                <div id="modelPerformance"></div>
+                
+                <div class="text-center mt-4">
+                    <a href="/" class="btn btn-primary btn-lg">
+                        <i class="fas fa-chart-line"></i> Start Making Predictions
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div id="uploadPlaceholder" class="prediction-card text-center">
+            <i class="fas fa-cloud-upload-alt text-muted" style="font-size: 4rem;"></i>
+            <h4 class="text-muted mt-3">Upload Your Dataset</h4>
+            <p class="text-muted">Select a CSV file to upload and analyze your air quality data</p>
+            
+            <div class="mt-4">
+                <h5 class="text-muted">Sample Data Format:</h5>
+                <div class="text-start">
+                    <small class="font-monospace">
+                        Date, PM2.5 (ug/m3), PM10 (ug/m3), Ozone (ug/m3), NO2 (ug/m3), SO2 (ug/m3)<br>
+                        2024-01-01 00:00, 45.2, 78.1, 52.3, 68.4, 15.7<br>
+                        2024-01-01 01:00, 48.9, 81.2, 49.8, 71.2, 16.2<br>
+                        ...
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert for errors -->
+<div class="row">
+    <div class="col-12">
+        <div id="errorAlert" class="alert alert-danger alert-custom" style="display: none;">
+            <h5><i class="fas fa-exclamation-triangle"></i> Error</h5>
+            <p id="errorMessage"></p>
+        </div>
+        
+        <div id="warningAlert" class="alert alert-warning alert-custom" style="display: none;">
+            <h5><i class="fas fa-exclamation-circle"></i> Warnings</h5>
+            <div id="warningMessages"></div>
+        </div>
+        
+        <div id="successAlert" class="alert alert-success alert-custom" style="display: none;">
+            <h5><i class="fas fa-check-circle"></i> Success</h5>
+            <p id="successMessage"></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let uploadedData = null;
+    
+    document.getElementById('uploadForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData();
+        const fileInput = document.getElementById('datasetFile');
+        
+        if (!fileInput.files[0]) {
+            showError('Please select a file');
+            return;
+        }
+        
+        formData.append('file', fileInput.files[0]);
+        
+        // Show loading
+        document.querySelector('.loading-spinner').style.display = 'block';
+        document.getElementById('uploadBtn').disabled = true;
+        hideAlerts();
+        
+        fetch('/upload_dataset', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.querySelector('.loading-spinner').style.display = 'none';
+            document.getElementById('uploadBtn').disabled = false;
+            
+            if (data.success) {
+                showUploadResults(data);
+                if (data.warnings && data.warnings.length > 0) {
+                    showWarnings(data.warnings);
+                }
+            } else {
+                showError(data.error);
+            }
+        })
+        .catch(error => {
+            document.querySelector('.loading-spinner').style.display = 'none';
+            document.getElementById('uploadBtn').disabled = false;
+            showError('Upload failed: ' + error.message);
+        });
+    });
+    
+    document.getElementById('trainModelBtn').addEventListener('click', function() {
+        if (!uploadedData) {
+            showError('No data available for training');
+            return;
+        }
+        
+        // Show training loading
+        document.querySelector('.training-spinner').style.display = 'block';
+        document.getElementById('trainModelBtn').disabled = true;
+        hideAlerts();
+        
+        fetch('/train_model', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.querySelector('.training-spinner').style.display = 'none';
+            document.getElementById('trainModelBtn').disabled = false;
+            
+            if (data.success) {
+                showTrainingResults(data);
+                showSuccess('Model trained successfully! You can now make predictions.');
+            } else {
+                showError(data.error);
+            }
+        })
+        .catch(error => {
+            document.querySelector('.training-spinner').style.display = 'none';
+            document.getElementById('trainModelBtn').disabled = false;
+            showError('Training failed: ' + error.message);
+        });
+    });
+    
+    function showUploadResults(data) {
+        uploadedData = data;
+        
+        // Hide placeholder and show results
+        document.getElementById('uploadPlaceholder').style.display = 'none';
+        document.getElementById('uploadResults').style.display = 'block';
+        
+        // Display dataset info
+        let infoHTML = `
+            <div class="mb-3">
+                <h5><i class="fas fa-database text-primary"></i> Dataset Information</h5>
+                <div class="row">
+                    <div class="col-6">
+                        <span class="badge bg-primary">Rows: ${data.info.shape[0]}</span>
+                    </div>
+                    <div class="col-6">
+                        <span class="badge bg-info">Columns: ${data.info.shape[1]}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <h6>Available Columns:</h6>
+                <div class="small">
+                    ${data.info.columns.map(col => 
+                        `<span class="badge bg-secondary me-1 mb-1">${col}</span>`
+                    ).join('')}
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <h6>Sample Data:</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                ${data.info.columns.slice(0, 5).map(col => `<th class="small">${col}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.info.sample_data.slice(0, 3).map(row => 
+                                `<tr>${data.info.columns.slice(0, 5).map(col => 
+                                    `<td class="small">${row[col] || 'N/A'}</td>`
+                                ).join('')}</tr>`
+                            ).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('datasetInfo').innerHTML = infoHTML;
+        document.getElementById('trainModelBtn').style.display = 'inline-block';
+    }
+    
+    function showTrainingResults(data) {
+        // Hide upload results and show training results
+        document.getElementById('uploadResults').style.display = 'none';
+        document.getElementById('trainingResults').style.display = 'block';
+        
+        let performanceHTML = `
+            <div class="mb-4">
+                <h5><i class="fas fa-chart-line text-success"></i> Model Performance</h5>
+                <p class="text-muted">${data.message}</p>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-6 text-center">
+                    <div class="badge bg-success p-3 w-100">
+                        <div class="h5 mb-0">${(data.performance.overall.test_r2 * 100).toFixed(1)}%</div>
+                        <div class="small">Accuracy (R²)</div>
+                    </div>
+                </div>
+                <div class="col-6 text-center">
+                    <div class="badge bg-info p-3 w-100">
+                        <div class="h5 mb-0">${data.performance.overall.test_rmse.toFixed(2)}</div>
+                        <div class="small">Error (RMSE)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <h6>Individual Pollutant Performance:</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Pollutant</th>
+                                <th>R² Score</th>
+                                <th>RMSE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        `;
+        
+        const pollutants = ['PM2.5 (ug/m3)', 'PM10 (ug/m3)', 'Ozone (ug/m3)', 'NO2 (ug/m3)', 'SO2 (ug/m3)'];
+        pollutants.forEach(pollutant => {
+            if (data.performance[pollutant]) {
+                const perf = data.performance[pollutant];
+                performanceHTML += `
+                    <tr>
+                        <td>${pollutant}</td>
+                        <td><span class="badge bg-success">${(perf.test_r2 * 100).toFixed(1)}%</span></td>
+                        <td><span class="badge bg-info">${perf.test_rmse.toFixed(2)}</span></td>
+                    </tr>
+                `;
+            }
+        });
+        
+        performanceHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('modelPerformance').innerHTML = performanceHTML;
+    }
+    
+    function showError(message) {
+        document.getElementById('errorMessage').textContent = message;
+        document.getElementById('errorAlert').style.display = 'block';
+    }
+    
+    function showWarnings(warnings) {
+        let warningHTML = '';
+        warnings.forEach(warning => {
+            warningHTML += `<p class="mb-1"><i class="fas fa-exclamation-triangle"></i> ${warning}</p>`;
+        });
+        document.getElementById('warningMessages').innerHTML = warningHTML;
+        document.getElementById('warningAlert').style.display = 'block';
+    }
+    
+    function showSuccess(message) {
+        document.getElementById('successMessage').textContent = message;
+        document.getElementById('successAlert').style.display = 'block';
+    }
+    
+    function hideAlerts() {
+        document.getElementById('errorAlert').style.display = 'none';
+        document.getElementById('warningAlert').style.display = 'none';
+        document.getElementById('successAlert').style.display = 'none';
+    }
+</script>
+{% endblock %}
